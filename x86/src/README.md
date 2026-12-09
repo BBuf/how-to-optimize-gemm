@@ -1,6 +1,10 @@
-# armv7a gemm optimize src
+# x86 GEMM harness
 
-- 编译：`make` 
-- 在编译之后运行时只需要新增一个重定向命令，即可获得记录了矩阵大小和GFlops的txt文件，例： ./unit_test >> now.txt， 注意now.txt需要自己先创建，并保证它有可写的权限。
-- 当前测试的CPU型号是：Intel(R) Xeon(R) CPU E5-2678 v3 @ 2.50GHz 12 Cores。
+The historical x86 measurements used an Intel Xeon E5-2678 v3 at 2.50 GHz. Build on x86 Linux with a C++ compiler that accepts the AVX and FMA flags in the [Makefile](Makefile).
 
+```sh
+make
+./unit_test > gemm-results.txt
+```
+
+The [driver](test_matrix_multiply.cpp) computes a reference output, then tries the selected kernel 20 times at each square matrix size (40 to 480 in steps of 40). Each line gives the size, GFLOP/s from the fastest trial, and the maximum absolute difference from the reference. To switch variants, change both the selected header and the timed function call in the driver. [Variant measurements](../../README.md)

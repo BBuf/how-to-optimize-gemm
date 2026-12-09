@@ -1,9 +1,23 @@
-# how-to-optimize-gemm
+# How to optimize a row-major GEMM
 
-Legacy GEMM optimization experiments.
+This notebook follows a single-precision CPU matrix multiply from scalar loops through register blocking, SIMD and packing. It preserves the original x86, ARMv7-A and ARMv8-A experiments.
 
-This repository contains older CPU-side GEMM optimization notes and experiments, including row-major GEMM variants and performance measurements.
+## What changed on the Xeon?
 
-## Status
+![Selected single-threaded x86 GEMM measurements in GFLOP/s, from 1.4 for the scalar baseline to 33.0 with packed inputs](docs/xeon-gemm.png)
 
-Legacy archive. For newer GPU kernel work, see https://github.com/BBuf/how-to-optim-algorithm-in-cuda.
+The original notebook reports these rates for one thread on an Intel Xeon E5-2678 v3 at 2.50 GHz. The harness sweeps square matrices and reports each size separately. The historical summary does not identify the matrix size behind each headline value. [Original measurements](https://github.com/BBuf/how-to-optimize-gemm/blob/f535985fb95b60fc7f6ea66ba1bb9f5ddc9e8284/README.md) · [Test harness](x86/src/test_matrix_multiply.cpp)
+
+| Read the change | What to look for | Historical GFLOP/s |
+| --- | --- | ---: |
+| [Scalar baseline](x86/src/MMult1.h) | One output entry at a time | 1.4 |
+| [4 × 4 register tile](x86/src/MMult_4x4_6.h) | Keep sixteen partial sums in registers | 8.2 |
+| [4 × 4 SSE](x86/src/MMult_4x4_10.h) | Update several outputs per instruction | 8.5 |
+| [Cache blocking](x86/src/MMult_4x4_11.h) | Reuse a smaller part of the matrices | 8.5 |
+| [Pack both inputs](x86/src/MMult_4x4_13.h) | Give the inner loop contiguous panels of A and B | 33.0 |
+
+[Build and inspect the x86 output](x86/src/README.md). To follow the NEON versions, start in the [ARMv7-A](armv7a/src) or [ARMv8-A](armv8a/src) directory. The [original tables](https://github.com/BBuf/how-to-optimize-gemm/blob/f535985fb95b60fc7f6ea66ba1bb9f5ddc9e8284/README.md) keep those platforms separate.
+
+## References and status
+
+These experiments reproduce and extend ideas from [BLISlab](https://github.com/flame/blislab) and [tpoisonooo's GEMM study](https://github.com/tpoisonooo/how-to-optimize-gemm). The ARMv7-A notes credit `MMult_4x4_19` and `MMult_4x4_20` to tpoisonooo. The bundled [CPU peak-throughput tool](x86/cpufp) is a separate microbenchmark. This is a historical CPU notebook. Recent GPU work lives in the [CUDA kernel notebook](https://github.com/BBuf/how-to-optim-algorithm-in-cuda).
