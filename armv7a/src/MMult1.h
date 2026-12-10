@@ -6,14 +6,14 @@
 
 /* Routine for computing C = A * B + C */
 
-/* Create macro to let X( i ) equal the ith element of x */
+/* A row is contiguous; successive entries of a B column are ldb apart. */
 
-#define Y(i) y[ (i)*incx ]
+#define Y(i) y[ (i)*incy ]
 
-void AddDot( int k, float *x, int incx,  float *y, float *gamma )
+void AddDot( int k, float *x, int incy,  float *y, float *gamma )
 {
   /* compute gamma := x' * y + gamma with vectors x and y of length n.
-     Here x starts at location x with increment (stride) incx and y starts at location y and has (implicit) stride of 1.
+     x is contiguous and y has stride incy.
   */
  
   int p;
@@ -35,7 +35,7 @@ void MY_MMult1( int m, int n, int k, float *a, int lda,
     // for (int p=0; p<k; p++ ){      
     //             C(i, j) = C(i, j) + A(i, p) * B(p, j);
     //         }
-      AddDot( k, &A( i,0 ), lda, &B( 0,j ), &C( i,j ) );
+      AddDot( k, &A( i,0 ), ldb, &B( 0,j ), &C( i,j ) );
     }
   }
 }

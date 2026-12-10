@@ -6,14 +6,14 @@
 
 /* Routine for computing C = A * B + C */
 
-/* Create macro to let X( i ) equal the ith element of x */
+/* A row is contiguous; successive entries of a B column are ldb apart. */
 
-#define Y(i) y[ (i)*incx ]
+#define Y(i) y[ (i)*incy ]
 
-void AddDot( int k, float *x, int incx,  float *y, float *gamma )
+void AddDot( int k, float *x, int incy,  float *y, float *gamma )
 {
   /* compute gamma := x' * y + gamma with vectors x and y of length n.
-     Here x starts at location x with increment (stride) incx and y starts at location y and has (implicit) stride of 1.
+     x is contiguous and y has stride incy.
   */
  
   int p;
@@ -34,22 +34,22 @@ void MY_MMult2( int m, int n, int k, float *a, int lda,
       /* Update the C( i,j ) with the inner product of the ith row of A
 	 and the jth column of B */
 
-      AddDot( k, &A( i,0 ), lda, &B( 0,j ), &C( i,j ) );
+      AddDot( k, &A( i,0 ), ldb, &B( 0,j ), &C( i,j ) );
 
       /* Update the C( i,j+1 ) with the inner product of the ith row of A
 	 and the (j+1)th column of B */
 
-      AddDot( k, &A( i,0 ), lda, &B( 0,j+1 ), &C( i,j+1 ) );
+      AddDot( k, &A( i,0 ), ldb, &B( 0,j+1 ), &C( i,j+1 ) );
 
       /* Update the C( i,j+2 ) with the inner product of the ith row of A
 	 and the (j+2)th column of B */
 
-      AddDot( k, &A( i,0 ), lda, &B( 0,j+2 ), &C( i,j+2 ) );
+      AddDot( k, &A( i,0 ), ldb, &B( 0,j+2 ), &C( i,j+2 ) );
 
       /* Update the C( i,j+3 ) with the inner product of the ith row of A
 	 and the (j+1)th column of B */
 
-      AddDot( k, &A( i,0 ), lda, &B( 0,j+3 ), &C( i,j+3 ) );
+      AddDot( k, &A( i,0 ), ldb, &B( 0,j+3 ), &C( i,j+3 ) );
     }
   }
 }

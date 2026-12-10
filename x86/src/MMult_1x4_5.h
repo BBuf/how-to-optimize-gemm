@@ -20,10 +20,10 @@ void AddDot1x4( int k, float *a, int lda,  float *b, int ldb, float *c, int ldc 
 
   int p;
 
-  //  AddDot( k, &A( 0, 0 ), lda, &B( 0, 0 ), &C( 0, 0 ) );
-  //  AddDot( k, &A( 0, 0 ), lda, &B( 0, 1 ), &C( 0, 1 ) );
-  //  AddDot( k, &A( 0, 0 ), lda, &B( 0, 2 ), &C( 0, 2 ) );
-  //  AddDot( k, &A( 0, 0 ), lda, &B( 0, 3 ), &C( 0, 3 ) );
+  //  AddDot( k, &A( 0, 0 ), ldb, &B( 0, 0 ), &C( 0, 0 ) );
+  //  AddDot( k, &A( 0, 0 ), ldb, &B( 0, 1 ), &C( 0, 1 ) );
+  //  AddDot( k, &A( 0, 0 ), ldb, &B( 0, 2 ), &C( 0, 2 ) );
+  //  AddDot( k, &A( 0, 0 ), ldb, &B( 0, 3 ), &C( 0, 3 ) );
   for ( p=0; p<k; p++ ){
     C( 0, 0 ) += A( 0, p ) * B( p, 0 );     
     C( 0, 1 ) += A( 0, p ) * B( p, 1 );     

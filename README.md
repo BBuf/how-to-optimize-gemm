@@ -18,6 +18,10 @@ The original notebook reports these rates for one thread on an Intel Xeon E5-267
 
 [Build and inspect the x86 output](x86/src/README.md). To follow the NEON versions, start in the [ARMv7-A](armv7a/src) or [ARMv8-A](armv8a/src) directory. The [original tables](https://github.com/BBuf/how-to-optimize-gemm/blob/f535985fb95b60fc7f6ea66ba1bb9f5ddc9e8284/README.md) keep those platforms separate.
 
+## Check the row strides
+
+Run `python3 tests/test_dot_strides.py` with a C compiler on Linux or macOS. It compiles the portable scalar and unrolled dot-product headers from each architecture directory. The cases compare the full output buffer against `C += A @ B`, including padded rows, nonzero initial C and complete tiles for the 1 × 4 and 4 × 4 kernels.
+
 ## References and status
 
 The [CPU GEMM reading guide on Zhihu](docs/zhihu-reading.md) connects the x86 and ARM kernels above to worked examples of register blocking, packing, Roofline analysis and hardware-counter measurements.
