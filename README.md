@@ -20,4 +20,6 @@ The original notebook reports these rates for one thread on an Intel Xeon E5-267
 
 ## References and status
 
+The [CPU GEMM reading guide on Zhihu](docs/zhihu-reading.md) connects the x86 and ARM kernels above to worked examples of register blocking, packing, Roofline analysis and hardware-counter measurements.
+
 These experiments reproduce and extend ideas from [BLISlab](https://github.com/flame/blislab) and [tpoisonooo's GEMM study](https://github.com/tpoisonooo/how-to-optimize-gemm). The ARMv7-A notes credit `MMult_4x4_19` and `MMult_4x4_20` to tpoisonooo. The bundled [CPU peak-throughput tool](x86/cpufp) is a separate microbenchmark. This is a historical CPU notebook. Recent GPU work lives in the [CUDA kernel notebook](https://github.com/BBuf/how-to-optim-algorithm-in-cuda).
