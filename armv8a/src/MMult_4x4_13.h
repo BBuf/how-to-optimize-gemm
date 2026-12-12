@@ -100,19 +100,30 @@ void InnerKernel( int m, int n, int k, float *a, int lda,
                                        float *b, int ldb,
                                        float *c, int ldc )
 {
-  int i, j;
-  float packedA[m * k];
-  float packedB[k * n];
+  int i, j, p;
+  int rows = m - m % 4;
+  int cols = n - n % 4;
+  float packedA[mc * kc];
+  float packedB[4 * kc];
 
-  for ( j=0; j<n; j+=4 ){        /* Loop over the columns of C, unrolled by 4 */
-    PackMatrixB(k, &B(0, j), ldb, packedB + j * k);
-    for ( i=0; i<m; i+=4 ){        /* Loop over the rows of C */
-      /* Update C( i,j ), C( i,j+1 ), C( i,j+2 ), and C( i,j+3 ) in
-	 one routine (four inner products) */
-      if (0 == j) {
+  /* Only complete tiles enter the packers. Reuse the current B panel
+     for every row tile before moving on to the next four columns. */
+  for (j = 0; j < cols; j += 4) {
+    PackMatrixB(k, &B(0, j), ldb, packedB);
+    for (i = 0; i < rows; i += 4) {
+      if (j == 0) {
         PackMatrixA(k, &A(i, 0), lda, packedA + i * k);
       }
-      AddDot4x4( k, packedA + i * k, k, packedB + j * k, 4, &C( i,j ), ldc );
+      AddDot4x4(k, packedA + i * k, k, packedB, 4, &C(i, j), ldc);
+    }
+  }
+
+  /* The bottom strip owns the corner. Accumulate this K block only. */
+  for (i = 0; i < m; ++i) {
+    for (j = i < rows ? cols : 0; j < n; ++j) {
+      for (p = 0; p < k; ++p) {
+        C(i, j) += A(i, p) * B(p, j);
+      }
     }
   }
 }

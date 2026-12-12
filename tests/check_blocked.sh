@@ -10,7 +10,11 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 for version in "${versions[@]}"; do
   name=MMult_4x4_$version
-  "${CC:-cc}" -O2 -std=gnu11 -I"$arch/src" "-DKERNEL_HEADER=\"$name.h\"" \
+  flags=(-O2 -std=gnu11)
+  if [[ "$version" == 13 ]]; then
+    flags+=(-DCHECK_FRINGES "-fsanitize=${SANITIZERS:-undefined}" -fno-sanitize-recover=all)
+  fi
+  "${CC:-cc}" "${flags[@]}" -I"$arch/src" "-DKERNEL_HEADER=\"$name.h\"" \
     "-DKERNEL=MY_$name" tests/blocked_strides.c -o "$tmp/check"
   "$tmp/check"
   echo "Passed $arch/$name"

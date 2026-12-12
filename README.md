@@ -22,7 +22,21 @@ The original notebook reports these rates for one thread on an Intel Xeon E5-267
 
 Run `python3 tests/test_dot_strides.py` with a C compiler on Linux or macOS. It compiles the portable scalar and unrolled dot-product headers from each architecture directory. The cases compare the full output buffer against `C += A @ B`, including padded rows, nonzero initial C and complete tiles for the 1 × 4 and 4 × 4 kernels.
 
-Run `bash tests/check_blocked.sh` on x86-64 or AArch64 to exercise the register-blocked, SIMD and packed tutorials. The larger product uses `M=264, N=16, K=132` and crosses the 256-row and 128-deep block boundaries. The tests use complete tiles and SIMD-aligned B rows.
+Run `bash tests/check_blocked.sh` on x86-64 or AArch64 to exercise the register-blocked, SIMD and packed tutorials. The larger product uses `M=264, N=16, K=132` and crosses the 256-row and 128-deep block boundaries. The earlier SIMD variants use complete tiles and aligned B rows. The packed v13 test also checks partial tiles under UBSan. Linux CI sets `SANITIZERS=address,undefined` to enable AddressSanitizer as well.
+
+### Trace a partial 4 × 4 tile
+
+In the [x86](x86/src/MMult_4x4_13.h), [ARMv7-A](armv7a/src/MMult_4x4_13.h) and [ARMv8-A](armv8a/src/MMult_4x4_13.h) v13 tutorials, the packers always read four rows of A or four columns of B. Passing a partial tile to either packer can cross a matrix boundary before the first multiply. For a 7 × 6 output, the kernel splits 42 cells into three disjoint regions.
+
+| Region | Half-open row and column ranges | Cells | Implementation |
+| --- | --- | ---: | --- |
+| Interior | [0, 4) × [0, 4) | 16 | Packed SIMD |
+| Right strip | [0, 4) × [4, 6) | 8 | Scalar dot products |
+| Bottom strip | [4, 7) × [0, 6) | 18 | Scalar dot products including the corner |
+
+The driver blocks K at 128. With K = 131 each region accumulates the first 128 terms and then the final three into the same C buffer. The test starts C at 3 and its padding at −97, so an overwritten partial sum, double-counted corner or stray store changes a checked value. It covers all 81 combinations of M and N from 1 to 9, a 259 × 11 output crossing both blocking boundaries, and K = 0.
+
+The packed B workspace holds one four-column panel at a time, at most 4 × 128 floats. Each panel serves every complete row tile before the next panel reuses its space.
 
 ## References and status
 
