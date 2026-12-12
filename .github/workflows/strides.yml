@@ -16,3 +16,5 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 tests/test_dot_strides.py
       - run: bash tests/check_blocked.sh
+        env:
+          SANITIZERS: address,undefined

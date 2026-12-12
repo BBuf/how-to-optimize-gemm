@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include KERNEL_HEADER
 
-/* Full SIMD tiles, with padding on every matrix. The second shape crosses
+/* Padding on every matrix. The second full-tile shape crosses
    both kc=128 and mc=256 in the blocked implementations. */
 static int check_product(int m, int n, int k) {
     int lda = k + 8, ldb = n + 16, ldc = n + 24;
@@ -43,5 +43,13 @@ static int check_product(int m, int n, int k) {
 }
 
 int main(void) {
-    return check_product(8, 16, 12) && check_product(264, 16, 132) ? 0 : 1;
+    if (!check_product(8, 16, 12) || !check_product(264, 16, 132))
+        return 1;
+#ifdef CHECK_FRINGES
+    for (int m = 1; m <= 9; ++m)
+        for (int n = 1; n <= 9; ++n)
+            if (!check_product(m, n, 7)) return 1;
+    if (!check_product(259, 11, 131) || !check_product(5, 5, 0)) return 1;
+#endif
+    return 0;
 }
